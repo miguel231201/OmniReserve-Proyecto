@@ -2,13 +2,15 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using MediatR;
 using System.Security.Claims;
+using OmniReserve.Domain.Constants;
 using OmniReserve.Application.Reservations.Commands.CreateReservation;
+using OmniReserve.Application.Reservations.Queries.GetAllReservations; // ajusta al namespace real
 
 namespace OmniReserve.API.Controllers;
 
 [ApiController]
 [Route("api/[controller]")]
-[Authorize] // Bloqueo Total: Sin JWT, no hay acceso.
+[Authorize] // Bloqueo total: sin JWT, no hay acceso.
 public class ReservationsController : ControllerBase
 {
     private readonly IMediator _mediator;
@@ -21,7 +23,6 @@ public class ReservationsController : ControllerBase
     [HttpPost]
     public async Task<IActionResult> CreateReservation([FromBody] CreateReservationRequest request)
     {
-        // 1. EXTRACCIÓN SEGURA (Prevención de IDOR)
         var userIdClaim = HttpContext.User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
 
         if (string.IsNullOrEmpty(userIdClaim))
@@ -31,15 +32,24 @@ public class ReservationsController : ControllerBase
 
         var userId = Guid.Parse(userIdClaim);
 
-        // 2. Orquestar el Comando combinando la Verdad Absoluta (UserId) con los Parámetros (Request)
         var command = new CreateReservationCommand(
             RoomId: request.RoomId,
-            UserId: userId, // <-- Seguro
+            UserId: userId,
             StartDate: request.StartDate,
             EndDate: request.EndDate);
 
         var reservationId = await _mediator.Send(command);
 
         return Ok(reservationId);
+    }
+
+    [HttpGet("all")]
+    [Authorize(Roles = Roles.Admin)] // Solo usuarios con el claim de rol "Admin"
+    public async Task<IActionResult> GetAllReservations()
+    {
+        var query = new GetAllReservationsQuery();
+        var reservations = await _mediator.Send(query);
+
+        return Ok(reservations);
     }
 }
