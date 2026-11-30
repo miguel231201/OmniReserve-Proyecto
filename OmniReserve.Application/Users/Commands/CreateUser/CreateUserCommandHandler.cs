@@ -1,31 +1,47 @@
-using MediatR;
-using OmniReserve.Application.Common.Interfaces;
-using OmniReserve.Domain.Entities;
-using OmniReserve.Domain.ValueObjects;
+using System.Text;
+using Microsoft.AspNetCore.Authentication.JwtBearer;
+using Microsoft.IdentityModel.Tokens;
+using OmniReserve.Infrastructure.Security;
 
-namespace OmniReserve.Application.Users.Commands.CreateUser;
+var builder = WebApplication.CreateBuilder(args);
 
-public class CreateUserCommandHandler : IRequestHandler<CreateUserCommand, Guid>
-{
-    private readonly IUserRepository _userRepository;
-    private readonly IPasswordHasher _passwordHasher;
+// ... (Otros servicios: Controladores, Swagger, Repositorios)
 
-    public CreateUserCommandHandler(IUserRepository userRepository, IPasswordHasher passwordHasher)
+// 1. Extraer la configuración usando el nombre de la sección
+var jwtSettingsSection = builder.Configuration.GetSection(JwtSettings.SectionName);
+var secret = jwtSettingsSection["Secret"];
+var issuer = jwtSettingsSection["Issuer"];
+var audience = jwtSettingsSection["Audience"];
+
+// 2. Configurar el Middleware de Autenticación
+builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
+    .AddJwtBearer(options =>
     {
-        _userRepository = userRepository;
-        _passwordHasher = passwordHasher;
-    }
+        options.TokenValidationParameters = new TokenValidationParameters
+        {
+            ValidateIssuer = true,
+            ValidIssuer = issuer,
 
-    public async Task<Guid> Handle(CreateUserCommand request, CancellationToken cancellationToken)
-    {
-        var email = new EmailAddress(request.Email);
+            ValidateAudience = true,
+            ValidAudience = audience,
 
-        string secureHash = _passwordHasher.Hash(request.Password);
+            ValidateLifetime = true,
 
-        var user = new User(request.Name, email, secureHash);
+            ValidateIssuerSigningKey = true,
+            IssuerSigningKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(secret!))
+        };
+    });
 
-        await _userRepository.AddAsync(user);
+// Se asume Authorization configurado (generalmente por defecto o explícito)
+builder.Services.AddAuthorization();
 
-        return user.Id;
-    }
-}
+var app = builder.Build();
+
+// ... (Middlewares iniciales como HttpsRedirection o Swagger)
+
+// 3. Middlewares de Seguridad (EL ORDEN ES ESTRICTO)
+app.UseAuthentication(); // <-- SIEMPRE PRIMERO
+app.UseAuthorization();  // <-- DESPUÉS
+
+app.MapControllers();
+app.Run();
