@@ -1,10 +1,14 @@
+using System.Text;
+using Microsoft.AspNetCore.Authentication.JwtBearer;
+using Microsoft.IdentityModel.Tokens;
 using OmniReserve.Application;
 using OmniReserve.Infrastructure;
+using OmniReserve.Infrastructure.Security; // donde está tu JwtSettings (ajusta si es otro)
 using OmniReserve.Domain.Entities;
 
 var builder = WebApplication.CreateBuilder(args);
 
-// 1. Agregar el servicio generador de Swagger (DI)
+// 1. Servicios base
 builder.Services.AddControllers();
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen();
@@ -12,9 +16,35 @@ builder.Services.AddSwaggerGen();
 builder.Services.AddApplication();
 builder.Services.AddInfrastructure(builder.Configuration);
 
+// 2. Autenticación JWT
+var jwtSettingsSection = builder.Configuration.GetSection(JwtSettings.SectionName);
+var secret = jwtSettingsSection["Secret"];
+var issuer = jwtSettingsSection["Issuer"];
+var audience = jwtSettingsSection["Audience"];
+
+builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
+    .AddJwtBearer(options =>
+    {
+        options.TokenValidationParameters = new TokenValidationParameters
+        {
+            ValidateIssuer = true,
+            ValidIssuer = issuer,
+
+            ValidateAudience = true,
+            ValidAudience = audience,
+
+            ValidateLifetime = true,
+
+            ValidateIssuerSigningKey = true,
+            IssuerSigningKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(secret!))
+        };
+    });
+
+builder.Services.AddAuthorization();
+
 var app = builder.Build();
 
-// 2. Agregar el Middleware en el Pipeline HTTP
+// 3. Pipeline HTTP
 if (app.Environment.IsDevelopment())
 {
     app.UseSwagger();
@@ -23,9 +53,11 @@ if (app.Environment.IsDevelopment())
 
 app.UseMiddleware<OmniReserve.Api.Middlewares.GlobalExceptionHandlingMiddleware>();
 
-// 3. Middlewares restantes
 app.UseHttpsRedirection();
+
+app.UseAuthentication();   // SIEMPRE antes de UseAuthorization
 app.UseAuthorization();
+
 app.MapControllers();
 
 app.Run();
