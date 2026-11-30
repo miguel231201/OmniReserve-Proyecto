@@ -2,6 +2,8 @@ using MediatR;
 using Microsoft.AspNetCore.Mvc;
 using OmniReserve.Application.Rooms.Commands.CreateRoom;
 using OmniReserve.Application.Rooms.Queries.GetRoomById;
+using Microsoft.AspNetCore.Authorization;
+using System.Security.Claims;
 
 namespace OmniReserve.Api.Controllers;
 
