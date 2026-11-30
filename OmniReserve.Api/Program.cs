@@ -5,6 +5,7 @@ using OmniReserve.Application;
 using OmniReserve.Infrastructure;
 using OmniReserve.Infrastructure.Security; // donde está tu JwtSettings (ajusta si es otro)
 using OmniReserve.Domain.Entities;
+using Microsoft.Extensions.Caching.Distributed;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -41,6 +42,13 @@ builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
     });
 
 builder.Services.AddAuthorization();
+
+builder.Services.AddStackExchangeRedisCache(options =>
+{
+    options.Configuration = builder.Configuration.GetConnectionString("RedisConnection");
+    // Opcional: prefijo para las llaves, muy útil si varios microservicios usan el mismo Redis
+    options.InstanceName = "OmniReserve_";
+});
 
 var app = builder.Build();
 
