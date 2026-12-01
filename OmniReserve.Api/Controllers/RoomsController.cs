@@ -21,6 +21,7 @@ public class RoomsController : ControllerBase
     }
 
     [HttpPost]
+    [EnableRateLimiting("GlobalLimit")]
     public async Task<IActionResult> CreateRoom([FromBody] CreateRoomCommand command)
     {
         // Se envía el objeto a MediatR, este buscará a su Handler
