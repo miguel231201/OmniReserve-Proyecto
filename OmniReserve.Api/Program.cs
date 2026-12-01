@@ -26,7 +26,34 @@ builder.Services.AddSwaggerGen(options =>
 
     var xmlFilename = $"{System.Reflection.Assembly.GetExecutingAssembly().GetName().Name}.xml";
     options.IncludeXmlComments(Path.Combine(AppContext.BaseDirectory, xmlFilename));
+
+    options.AddSecurityDefinition("Bearer", new OpenApiSecurityScheme
+    {
+        Name = "Authorization",
+        Type = SecuritySchemeType.ApiKey,
+        Scheme = "Bearer",
+        BearerFormat = "JWT",
+        In = ParameterLocation.Header,
+        Description = "Ingrese 'Bearer' [espacio] y luego su token válido.\r\n\r\nEjemplo: \"Bearer eyJhbGciOiJIUzI1Ni...\""
+    });
+
+    // 2. Aplicar el Requisito Globalmente a todos los endpoints
+    options.AddSecurityRequirement(new OpenApiSecurityRequirement
+    {
+        {
+            new OpenApiSecurityScheme
+            {
+                Reference = new OpenApiReference
+                {
+                    Type = ReferenceType.SecurityScheme,
+                    Id = "Bearer" // Este ID debe coincidir exactamente con el nombre de AddSecurityDefinition
+                }
+            },
+            new string[] {} // Sin requerimientos de scopes (OAuth2), arreglo vacío está bien
+        }
+    });
 });
+
 
 builder.Services.AddApplication();
 builder.Services.AddInfrastructure(builder.Configuration);
