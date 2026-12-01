@@ -1,6 +1,8 @@
 using Microsoft.AspNetCore.Mvc.Testing;
 using System.Net;
 using Xunit;
+using System.Text;
+using System.Text.Json;
 
 namespace OmniReserve.IntegrationTests;
 
