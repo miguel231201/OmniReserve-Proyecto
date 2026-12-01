@@ -9,10 +9,8 @@ namespace OmniReserve.IntegrationTests;
 public class RoomsControllerTests
 {
     [Fact]
-    public async Task GetRooms_ReturnsOk()
+    public async Task CreateRoom_ReturnsCreatedResponse()
     {
-        [Fact]
-        public async Task CreateRoom_ReturnsCreatedResponse()
         {
             // 1. Arrange
             var factory = new OmniReserveWebApplicationFactory();
@@ -43,6 +41,11 @@ public class RoomsControllerTests
             // (Opcional) Validar que el header Location exista para HATEOAS
             Assert.NotNull(response.Headers.Location);
         }
+    }
+    [Fact]
+    public async Task GetRooms_ReturnsOk()
+    {
+
         // Arrange (Usando la nueva clase)
         var factory = new OmniReserveWebApplicationFactory();
         var client = factory.CreateClient();
