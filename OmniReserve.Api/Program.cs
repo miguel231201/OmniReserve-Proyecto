@@ -1,13 +1,13 @@
 using System.Text;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
-using Microsoft.AspNetCore.RateLimiting;
-using System.Threading.RateLimiting;
 using Microsoft.IdentityModel.Tokens;
 using OmniReserve.Application;
 using OmniReserve.Infrastructure;
 using OmniReserve.Infrastructure.Security; // donde está tu JwtSettings (ajusta si es otro)
 using OmniReserve.Domain.Entities;
 using Microsoft.Extensions.Caching.Distributed;
+using Microsoft.AspNetCore.RateLimiting;
+using System.Threading.RateLimiting;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -62,13 +62,20 @@ builder.Services.AddRateLimiter(options =>
     {
         opt.PermitLimit = 100;
         opt.Window = TimeSpan.FromMinutes(1);
-        opt.QueueProcessingOrder = QueueProcessingOrder.OldestFirst;
         opt.QueueLimit = 0; // Se rechaza inmediatamente el excedente
     });
+
+    options.AddFixedWindowLimiter("AuthLimit", opt =>
+{
+    opt.PermitLimit = 3; // Límite brutal: 3 intentos
+    opt.Window = TimeSpan.FromSeconds(30); // Cada 30 segundos
+    opt.QueueProcessingOrder = QueueProcessingOrder.OldestFirst;
+    opt.QueueLimit = 0; // Rechazo absoluto inmediato
+});
+
 });
 
 var app = builder.Build();
-
 
 // 3. Pipeline HTTP
 if (app.Environment.IsDevelopment())
@@ -80,12 +87,10 @@ if (app.Environment.IsDevelopment())
 app.UseMiddleware<OmniReserve.Api.Middlewares.GlobalExceptionHandlingMiddleware>();
 
 app.UseHttpsRedirection();
-app.UseRouting();
-
-app.UseRateLimiter();
 
 app.UseAuthentication();   // SIEMPRE antes de UseAuthorization
 app.UseAuthorization();
+
 app.MapControllers();
 
 app.Run();
