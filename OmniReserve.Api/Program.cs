@@ -1,5 +1,7 @@
 using System.Text;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
+using Microsoft.AspNetCore.RateLimiting;
+using System.Threading.RateLimiting;
 using Microsoft.IdentityModel.Tokens;
 using OmniReserve.Application;
 using OmniReserve.Infrastructure;
@@ -50,7 +52,23 @@ builder.Services.AddStackExchangeRedisCache(options =>
     options.InstanceName = "OmniReserve_";
 });
 
+builder.Services.AddRateLimiter(options =>
+{
+    // Devolver un HTTP 429 cuando el usuario choca con el límite
+    options.RejectionStatusCode = StatusCodes.Status429TooManyRequests;
+
+    // Crear la política global
+    options.AddFixedWindowLimiter("GlobalLimit", opt =>
+    {
+        opt.PermitLimit = 100;
+        opt.Window = TimeSpan.FromMinutes(1);
+        opt.QueueProcessingOrder = QueueProcessingOrder.OldestFirst;
+        opt.QueueLimit = 0; // Se rechaza inmediatamente el excedente
+    });
+});
+
 var app = builder.Build();
+
 
 // 3. Pipeline HTTP
 if (app.Environment.IsDevelopment())
@@ -62,10 +80,12 @@ if (app.Environment.IsDevelopment())
 app.UseMiddleware<OmniReserve.Api.Middlewares.GlobalExceptionHandlingMiddleware>();
 
 app.UseHttpsRedirection();
+app.UseRouting();
+
+app.UseRateLimiter();
 
 app.UseAuthentication();   // SIEMPRE antes de UseAuthorization
 app.UseAuthorization();
-
 app.MapControllers();
 
 app.Run();
