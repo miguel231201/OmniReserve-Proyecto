@@ -1,6 +1,7 @@
 using Microsoft.EntityFrameworkCore;
 using OmniReserve.Application.Common.Interfaces;
 using OmniReserve.Domain.Entities;
+using OmniReserve.Domain.Enums;
 
 namespace OmniReserve.Infrastructure.Persistence.Repositories;
 
@@ -36,33 +37,22 @@ public class RoomRepository : IRoomRepository
     }
     public async Task<List<Room>> GetRoomsByTypeRawAsync(string roomType)
     {
+        if (!Enum.TryParse<RoomType>(roomType, true, out var type) ||
+            !Enum.IsDefined(type))
+        {
+            return new List<Room>();
+        }
+
         return await _context.Rooms
-            .FromSql($"SELECT * FROM \"Rooms\" WHERE \"Type\" = {{roomType}}")
+            .AsNoTracking()
+            .Where(room => room.Type == type)
             .ToListAsync();
     }
-
-    Task IRoomRepository.AddAsync(Room room)
+    public async Task<List<Room>> GetAllAsync(
+    CancellationToken cancellationToken = default)
     {
-        throw new NotImplementedException();
-    }
-
-    Task<Room?> IRoomRepository.GetByIdAsync(Guid id)
-    {
-        throw new NotImplementedException();
-    }
-
-    Task<Room?> IRoomRepository.SearchByNumberAsync(string roomNumber)
-    {
-        throw new NotImplementedException();
-    }
-
-    Task<List<Room>> IRoomRepository.GetRoomsByTypeRawAsync(string roomType)
-    {
-        throw new NotImplementedException();
-    }
-
-    Task<List<Room>> IRoomRepository.GetAllAsync(CancellationToken cancellationToken)
-    {
-        throw new NotImplementedException();
+        return await _context.Rooms
+            .AsNoTracking()
+            .ToListAsync(cancellationToken);
     }
 }

@@ -56,4 +56,7 @@ public class ReservationsController : ControllerBase
 
 public class CreateReservationRequest
 {
+    public Guid RoomId { get; set; }
+    public DateTime StartDate { get; set; }
+    public DateTime EndDate { get; set; }
 }

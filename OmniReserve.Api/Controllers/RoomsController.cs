@@ -5,6 +5,7 @@ using OmniReserve.Application.Rooms.Commands.CreateRoom;
 using OmniReserve.Application.Rooms.Queries.GetRoomById;
 using Microsoft.AspNetCore.Authorization;
 using System.Security.Claims;
+using OmniReserve.Application.Rooms.Queries.GetAllRooms;
 
 namespace OmniReserve.Api.Controllers;
 
@@ -13,6 +14,12 @@ namespace OmniReserve.Api.Controllers;
 [EnableRateLimiting("GlobalLimit")]
 public class RoomsController : ControllerBase
 {
+    [HttpGet]
+    public async Task<IActionResult> GetRooms()
+    {
+        var rooms = await _sender.Send(new GetAllRoomsQuery());
+        return Ok(rooms);
+    }
     private readonly ISender _sender;
 
     public RoomsController(ISender sender)

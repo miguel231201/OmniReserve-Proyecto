@@ -17,6 +17,7 @@ public static class DependencyInjection
             options.UseNpgsql(configuration.GetConnectionString("OmniReserveDb")));
 
         // Repositorio
+        services.AddScoped<IUserRepository, UserRepository>();
         services.AddScoped<IRoomRepository, RoomRepository>();
 
         services.AddScoped<IReservationRepository, ReservationRepository>();

@@ -1,6 +1,7 @@
 using Microsoft.EntityFrameworkCore;
 using OmniReserve.Application.Common.Interfaces;
 using OmniReserve.Domain.Entities;
+using OmniReserve.Domain.Enums;
 
 namespace OmniReserve.Infrastructure.Persistence.Repositories;
 
@@ -25,19 +26,20 @@ public class ReservationRepository : IReservationRepository
     {
         return await _context.Rooms.AsNoTracking().ToListAsync(cancellationToken);
     }
-
-    public Task AddAsync(Reservation reservation)
+    public async Task<bool> IsRoomAvailableAsync(
+ Guid roomId,
+ DateTime start,
+ DateTime end)
     {
-        throw new NotImplementedException();
+        var overlaps = await _context.Reservations
+            .AsNoTracking()
+            .AnyAsync(r =>
+                r.RoomId == roomId &&
+                r.Status != ReservationStatus.Cancelled &&
+                r.CheckInDate < end &&
+                r.CheckOutDate > start);
+
+        return !overlaps;
     }
 
-    public Task<bool> IsRoomAvailableAsync(Guid roomId, DateTime start, DateTime end)
-    {
-        throw new NotImplementedException();
-    }
-
-    public Task<List<Reservation>> GetAllAsync()
-    {
-        throw new NotImplementedException();
-    }
 }
