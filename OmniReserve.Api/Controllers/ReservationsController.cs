@@ -53,3 +53,7 @@ public class ReservationsController : ControllerBase
         return Ok(reservations);
     }
 }
+
+public class CreateReservationRequest
+{
+}

@@ -40,4 +40,29 @@ public class RoomRepository : IRoomRepository
             .FromSql($"SELECT * FROM \"Rooms\" WHERE \"Type\" = {{roomType}}")
             .ToListAsync();
     }
+
+    Task IRoomRepository.AddAsync(Room room)
+    {
+        throw new NotImplementedException();
+    }
+
+    Task<Room?> IRoomRepository.GetByIdAsync(Guid id)
+    {
+        throw new NotImplementedException();
+    }
+
+    Task<Room?> IRoomRepository.SearchByNumberAsync(string roomNumber)
+    {
+        throw new NotImplementedException();
+    }
+
+    Task<List<Room>> IRoomRepository.GetRoomsByTypeRawAsync(string roomType)
+    {
+        throw new NotImplementedException();
+    }
+
+    Task<List<Room>> IRoomRepository.GetAllAsync(CancellationToken cancellationToken)
+    {
+        throw new NotImplementedException();
+    }
 }

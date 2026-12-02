@@ -1,47 +1,27 @@
-using System.Text;
-using Microsoft.AspNetCore.Authentication.JwtBearer;
-using Microsoft.IdentityModel.Tokens;
-using OmniReserve.Infrastructure.Security;
+using MediatR;
+using OmniReserve.Application.Common.Interfaces;
+using OmniReserve.Domain.Entities;
+using OmniReserve.Domain.ValueObjects;
 
-var builder = WebApplication.CreateBuilder(args);
+namespace OmniReserve.Application.Users.Commands.CreateUser;
 
-// ... (Otros servicios: Controladores, Swagger, Repositorios)
+public class CreateUserCommandHandler : IRequestHandler<CreateUserCommand, Guid>
+{
+    private readonly IUserRepository _userRepository;
+    private readonly IPasswordHasher _passwordHasher;
 
-// 1. Extraer la configuración usando el nombre de la sección
-var jwtSettingsSection = builder.Configuration.GetSection(JwtSettings.SectionName);
-var secret = jwtSettingsSection["Secret"];
-var issuer = jwtSettingsSection["Issuer"];
-var audience = jwtSettingsSection["Audience"];
-
-// 2. Configurar el Middleware de Autenticación
-builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
-    .AddJwtBearer(options =>
+    public CreateUserCommandHandler(IUserRepository userRepository, IPasswordHasher passwordHasher)
     {
-        options.TokenValidationParameters = new TokenValidationParameters
-        {
-            ValidateIssuer = true,
-            ValidIssuer = issuer,
+        _userRepository = userRepository;
+        _passwordHasher = passwordHasher;
+    }
 
-            ValidateAudience = true,
-            ValidAudience = audience,
-
-            ValidateLifetime = true,
-
-            ValidateIssuerSigningKey = true,
-            IssuerSigningKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(secret!))
-        };
-    });
-
-// Se asume Authorization configurado (generalmente por defecto o explícito)
-builder.Services.AddAuthorization();
-
-var app = builder.Build();
-
-// ... (Middlewares iniciales como HttpsRedirection o Swagger)
-
-// 3. Middlewares de Seguridad (EL ORDEN ES ESTRICTO)
-app.UseAuthentication(); // <-- SIEMPRE PRIMERO
-app.UseAuthorization();  // <-- DESPUÉS
-
-app.MapControllers();
-app.Run();
+    public async Task<Guid> Handle(CreateUserCommand request, CancellationToken cancellationToken)
+    {
+        var email = new EmailAddress(request.Email);
+        string secureHash = _passwordHasher.Hash(request.Password);
+        var user = new User(request.Name, request.Name, email, secureHash);
+        await _userRepository.AddAsync(user);
+        return user.Id;
+    }
+}

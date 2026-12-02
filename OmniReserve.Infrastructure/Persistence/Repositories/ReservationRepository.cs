@@ -21,4 +21,23 @@ public class ReservationRepository : IReservationRepository
             .Include(r => r.Room)
             .FirstOrDefaultAsync(r => r.Id == id);
     }
+    public async Task<List<Room>> GetAllAsync(CancellationToken cancellationToken = default)
+    {
+        return await _context.Rooms.AsNoTracking().ToListAsync(cancellationToken);
+    }
+
+    public Task AddAsync(Reservation reservation)
+    {
+        throw new NotImplementedException();
+    }
+
+    public Task<bool> IsRoomAvailableAsync(Guid roomId, DateTime start, DateTime end)
+    {
+        throw new NotImplementedException();
+    }
+
+    public Task<List<Reservation>> GetAllAsync()
+    {
+        throw new NotImplementedException();
+    }
 }

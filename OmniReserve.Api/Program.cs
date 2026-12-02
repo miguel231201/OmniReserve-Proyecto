@@ -3,7 +3,7 @@ using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.IdentityModel.Tokens;
 using OmniReserve.Application;
 using OmniReserve.Infrastructure;
-using OmniReserve.Infrastructure.Security; // donde está tu JwtSettings (ajusta si es otro)
+using OmniReserve.Infrastructure.Security;
 using OmniReserve.Domain.Entities;
 using Microsoft.Extensions.Caching.Distributed;
 using Microsoft.AspNetCore.RateLimiting;
@@ -38,19 +38,9 @@ builder.Services.AddSwaggerGen(options =>
     });
 
     // 2. Aplicar el Requisito Globalmente a todos los endpoints
-    options.AddSecurityRequirement(new OpenApiSecurityRequirement
+    options.AddSecurityRequirement(document => new OpenApiSecurityRequirement
     {
-        {
-            new OpenApiSecurityScheme
-            {
-                Reference = new OpenApiReference
-                {
-                    Type = ReferenceType.SecurityScheme,
-                    Id = "Bearer" // Este ID debe coincidir exactamente con el nombre de AddSecurityDefinition
-                }
-            },
-            new string[] {} // Sin requerimientos de scopes (OAuth2), arreglo vacío está bien
-        }
+        [new OpenApiSecuritySchemeReference("Bearer", document)] = new List<string>()
     });
 });
 
@@ -125,6 +115,8 @@ if (app.Environment.IsDevelopment())
 app.UseMiddleware<OmniReserve.Api.Middlewares.GlobalExceptionHandlingMiddleware>();
 
 app.UseHttpsRedirection();
+
+app.UseRateLimiter();
 
 app.UseAuthentication();   // SIEMPRE antes de UseAuthorization
 app.UseAuthorization();
