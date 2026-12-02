@@ -3,7 +3,7 @@ using Xunit;
 using OmniReserve.Application.Common.Interfaces;
 using OmniReserve.Application.Reservations.Commands.CreateReservation;
 using OmniReserve.Domain.Entities;
-usig System;
+using System;
 
 namespace OmniReserve.UnitTests;
 

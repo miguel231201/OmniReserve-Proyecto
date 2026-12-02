@@ -23,4 +23,7 @@ public class UsersController : ControllerBase
         var token = await _sender.Send(command);
         return Ok(new { Token = token });
     }
+
+    // TODO PARA TI: agrega aquí POST /register que reciba CreateUserCommand,
+    // lo envíe con _sender.Send(...) y responda 201 Created.
 }

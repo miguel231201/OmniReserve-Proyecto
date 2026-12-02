@@ -22,6 +22,7 @@ services:
   # Servicio de la API
   api:
     image: omnireserve-api:1.0
+    # TODO PARA TI: activa build con context: . y dockerfile: Dockerfile si compose debe construir esta imagen.
     # Opcionalmente, si quieren que compose lo compile por ellos:
     # build:
     #   context: .

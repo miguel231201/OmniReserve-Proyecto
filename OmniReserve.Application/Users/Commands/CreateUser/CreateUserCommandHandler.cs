@@ -20,6 +20,7 @@ public class CreateUserCommandHandler : IRequestHandler<CreateUserCommand, Guid>
     {
         var email = new EmailAddress(request.Email);
         string secureHash = _passwordHasher.Hash(request.Password);
+        // TODO PARA TI: tras cambiar CreateUserCommand, pasa FirstName y LastName por separado a User.
         var user = new User(request.Name, request.Name, email, secureHash);
         await _userRepository.AddAsync(user);
         return user.Id;
