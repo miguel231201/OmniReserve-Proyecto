@@ -9,8 +9,13 @@ using Microsoft.Extensions.Caching.Distributed;
 using Microsoft.AspNetCore.RateLimiting;
 using System.Threading.RateLimiting;
 using Microsoft.OpenApi;
+using Microsoft.AspNetCore.Diagnostics.HealthChecks;
+using HealthChecks.UI.Client;
 
 var builder = WebApplication.CreateBuilder(args);
+
+var pgConnectionString = builder.Configuration.GetConnectionString("OmniReserveDb");
+var redisConnectionString = builder.Configuration.GetConnectionString("RedisConnection");
 
 // 1. Servicios base
 builder.Services.AddControllers();
@@ -102,8 +107,18 @@ builder.Services.AddRateLimiter(options =>
 });
 
 });
+builder.Services.AddHealthChecks()
+    .AddNpgSql(
+        connectionString: pgConnectionString,
+        name: "OmniReserve_Postgres",
+        tags: new[] { "database", "sql" })
+    .AddRedis(
+        redisConnectionString: redisConnectionString,
+        name: "OmniReserve_Redis",
+        tags: new[] { "cache", "redis" });
 
 var app = builder.Build();
+
 
 // 3. Pipeline HTTP
 if (app.Environment.IsDevelopment())
@@ -122,6 +137,12 @@ app.UseAuthentication();   // SIEMPRE antes de UseAuthorization
 app.UseAuthorization();
 
 app.MapControllers();
+
+app.MapHealthChecks("/health", new HealthCheckOptions
+{
+    // Reemplaza la salida de texto plano con un documento JSON detallado
+    ResponseWriter = UIResponseWriter.WriteHealthCheckUIResponse
+});
 
 app.Run();
 
