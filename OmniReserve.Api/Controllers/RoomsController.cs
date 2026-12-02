@@ -51,6 +51,7 @@ public class RoomsController : ControllerBase
     public async Task<IActionResult> CreateRoom([FromBody] CreateRoomCommand command)
     {
         var roomId = await _sender.Send(command);
+        // TODO PARA TI: la prueba espera 201 y Location; reemplaza Ok por CreatedAtAction(nameof(GetRoom), new { id = roomId }, ...).
         return Ok(roomId);
     }
 

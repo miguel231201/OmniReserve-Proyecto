@@ -12,6 +12,8 @@ public class OmniReserveWebApplicationFactory : WebApplicationFactory<Program>
     {
         builder.ConfigureServices(services =>
         {
+            // TODO PARA TI: reemplaza IDistributedCache de Redis por AddDistributedMemoryCache()
+            // para que las pruebas no dependan de Redis.
             // 1. Identificar el DbContext configurado por Npgsql
             var descriptor = services.SingleOrDefault(
                 d => d.ServiceType == typeof(DbContextOptions<ApplicationDbContext>));

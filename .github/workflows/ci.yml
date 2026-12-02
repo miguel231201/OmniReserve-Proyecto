@@ -21,6 +21,7 @@ jobs:
 
       - name: 📦 Restore Dependencies
         # Apuntar a la solución restaura todos los proyectos de la arquitectura (API, Application, Domain, Infrastructure, Tests)
+        # TODO PARA TI: cambia OmniReserve.sln por OmniReserve.slnx; el archivo .sln no existe aquí.
         run: dotnet restore OmniReserve.sln
 
       - name: 🔨 Build Solution

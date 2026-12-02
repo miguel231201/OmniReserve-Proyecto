@@ -20,6 +20,10 @@ public class CreateReservationCommandHandler : IRequestHandler<CreateReservation
 
     public async Task<Guid> Handle(CreateReservationCommand request, CancellationToken cancellationToken)
     {
+        // TODO PARA TI: completa este flujo usando _roomRepository:
+        // valida StartDate < EndDate, busca habitación, calcula noches y precio,
+        // y crea Reservation(UserId, RoomId, fechas, precio total).
+        // Si no hay disponibilidad, usa RoomNotAvailableException(room.RoomNumber).
         // 1. REGLA INVARIANTE: Validación de Disponibilidad Dependiente del Estado
         bool isAvailable = await _reservationRepository.IsRoomAvailableAsync(
             request.RoomId,

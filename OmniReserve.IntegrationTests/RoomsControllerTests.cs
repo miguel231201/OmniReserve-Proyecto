@@ -60,6 +60,7 @@ public class RoomsControllerTests
     public async Task GetRoomById_WhenRoomDoesNotExist_ReturnsNotFound()
     {
         // Arrange
+        // TODO PARA TI: usa OmniReserveWebApplicationFactory para emplear la base InMemory.
         var factory = new WebApplicationFactory<Program>();
         var client = factory.CreateClient();
         var fakeId = Guid.NewGuid(); // Un ID que es imposible que exista
@@ -75,6 +76,7 @@ public class RoomsControllerTests
     public async Task CreateRoom_WithInvalidJson_ReturnsBadRequest()
     {
         // Arrange
+        // TODO PARA TI: usa OmniReserveWebApplicationFactory también en esta prueba.
         var factory = new WebApplicationFactory<Program>();
         var client = factory.CreateClient();
 

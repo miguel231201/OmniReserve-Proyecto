@@ -52,6 +52,8 @@ public class GlobalExceptionHandlingMiddleware
             await context.Response.WriteAsync(JsonSerializer.Serialize(validationProblem));
             return;
         }
+        // TODO PARA TI: antes de este caso base, maneja NotFoundException como 404
+        // y RoomNotAvailableException como 409 Conflict.
         else if (exception is DomainException domainExecption)
         {
             var domainProblem = new ProblemDetails

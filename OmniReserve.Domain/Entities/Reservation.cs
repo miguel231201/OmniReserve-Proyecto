@@ -5,6 +5,7 @@ namespace OmniReserve.Domain.Entities;
 
 public class Reservation
 {
+    // TODO PARA TI: elimina estos campos object; no inicializan las propiedades persistidas de la entidad.
     private object roomId;
     private object userId;
     private object startDate;
@@ -20,6 +21,7 @@ public class Reservation
 
     public Room Room { get; private set; } = null!;
     public User User { get; private set; } = null!;
+    // TODO PARA TI: quita StartDate/EndDate o conviértelos en alias ignorados por EF; conserva un solo par de fechas.
     public DateTime EndDate { get; set; }
     public DateTime StartDate { get; set; }
 
@@ -37,6 +39,7 @@ public class Reservation
         Status = ReservationStatus.Pending;
     }
 
+    // TODO PARA TI: elimina este constructor object; usa el constructor tipado de arriba y pásale también TotalPrice.
     public Reservation(object roomId, object userId, object startDate, object endDate)
     {
         this.roomId = roomId;

@@ -26,6 +26,8 @@ public class UserConfiguration : IEntityTypeConfiguration<User>
         builder.HasIndex(user => user.Email)
                .IsUnique();
 
+        // TODO PARA TI: configura Role como texto y genera una migración revisada para Role integer -> texto,
+        // Email 100 -> 255 y el índice único del correo.
         builder.Property(u => u.FirstName)
             .IsRequired()
             .HasMaxLength(150);

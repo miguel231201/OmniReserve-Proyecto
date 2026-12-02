@@ -17,6 +17,7 @@ public class GetRoomByIdQueryHandler : IRequestHandler<GetRoomByIdQuery, RoomRes
         // 1. Buscar en Repositorio
         var room = await _roomRepository.GetByIdAsync(request.RoomId);
 
+        // TODO PARA TI: cambia esta excepción genérica por NotFoundException para que la API responda 404.
         if (room is null)
             throw new Exception("Habitación no encontrada");
 
