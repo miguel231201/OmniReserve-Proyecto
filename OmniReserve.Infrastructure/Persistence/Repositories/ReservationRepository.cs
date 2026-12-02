@@ -22,6 +22,20 @@ public class ReservationRepository : IReservationRepository
             .Include(r => r.Room)
             .FirstOrDefaultAsync(r => r.Id == id);
     }
+    public async Task AddAsync(Reservation reservation)
+    {
+        await _context.Reservations.AddAsync(reservation);
+        await _context.SaveChangesAsync();
+    }
+
+    public async Task<List<Reservation>> GetAllAsync()
+    {
+        return await _context.Reservations
+            .AsNoTracking()
+            .Include(r => r.User)
+            .Include(r => r.Room)
+            .ToListAsync();
+    }
     // TODO PARA TI: este método devuelve habitaciones y está en el repositorio incorrecto.
     // Elimínalo y agrega aquí AddAsync(Reservation) y GetAllAsync() para IReservationRepository.
     public async Task<List<Room>> GetAllAsync(CancellationToken cancellationToken = default)

@@ -4,6 +4,7 @@ using OmniReserve.Application.Common.Interfaces;
 using OmniReserve.Application.Reservations.Commands.CreateReservation;
 using OmniReserve.Domain.Entities;
 using System;
+using OmniReserve.Domain.Enums;
 
 namespace OmniReserve.UnitTests;
 
@@ -26,7 +27,14 @@ public class CreateReservationCommandHandlerTests
             .IsRoomAvailableAsync(command.RoomId, command.StartDate, command.EndDate)
             .Returns(false);
 
-        var handler = new CreateReservationCommandHandler(reservationRepoMock);
+        var roomRepositoryMock = Substitute.For<IRoomRepository>();
+        roomRepositoryMock
+            .GetByIdAsync(command.RoomId)
+            .Returns(new Room("101", RoomType.Single, 100m));
+
+        var handler = new CreateReservationCommandHandler(
+            reservationRepoMock,
+            roomRepositoryMock);
 
         // 2. Act & Assert
         // Capturamos el acto de invocar el handler en una función Func<Task>
@@ -59,7 +67,14 @@ public class CreateReservationCommandHandlerTests
             .Returns(true);
 
         // Instanciar el Handler pasando el Mock (si el alumno también inyectó IRoomRepository, pasar su mock con new Room("101", RoomType.Single, 100m))
-        var handler = new CreateReservationCommandHandler(reservationRepoMock);
+        var roomRepositoryMock = Substitute.For<IRoomRepository>();
+        roomRepositoryMock
+            .GetByIdAsync(command.RoomId)
+            .Returns(new Room("101", RoomType.Single, 100m));
+
+        var handler = new CreateReservationCommandHandler(
+            reservationRepoMock,
+            roomRepositoryMock);
 
         // 2. Act
         // Llamar a Handle manualmente
