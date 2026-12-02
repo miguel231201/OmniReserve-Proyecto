@@ -8,10 +8,14 @@ public record CreateReservationCommand(Guid UserId, Guid RoomId, DateTime StartD
 public class CreateReservationCommandHandler : IRequestHandler<CreateReservationCommand, Guid>
 {
     private readonly IReservationRepository _reservationRepository;
+    private readonly IRoomRepository _roomRepository;
 
-    public CreateReservationCommandHandler(IReservationRepository reservationRepository)
+    public CreateReservationCommandHandler(
+        IReservationRepository reservationRepository,
+        IRoomRepository roomRepository)
     {
         _reservationRepository = reservationRepository;
+        _roomRepository = roomRepository;
     }
 
     public async Task<Guid> Handle(CreateReservationCommand request, CancellationToken cancellationToken)

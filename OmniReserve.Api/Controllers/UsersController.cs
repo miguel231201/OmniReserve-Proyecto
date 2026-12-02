@@ -9,8 +9,13 @@ namespace OmniReserve.Api.Controllers;
 [Route("api/[controller]")]
 public class UsersController : ControllerBase
 {
-    // ... dependencias (ISender / IMediator) y endpoint Register
+    private readonly ISender _sender;
 
+    public UsersController(ISender sender)
+    {
+        _sender = sender;
+    }
+    // ... dependencias (ISender / IMediator) y endpoint Register
     [HttpPost("login")]
     [EnableRateLimiting("AuthLimit")] // El escudo táctico
     public async Task<IActionResult> Login([FromBody] LoginUserCommand command)

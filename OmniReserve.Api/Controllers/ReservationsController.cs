@@ -53,3 +53,10 @@ public class ReservationsController : ControllerBase
         return Ok(reservations);
     }
 }
+
+public class CreateReservationRequest
+{
+    public Guid RoomId { get; set; }
+    public DateTime StartDate { get; set; }
+    public DateTime EndDate { get; set; }
+}
