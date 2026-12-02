@@ -25,9 +25,10 @@ public class UserConfiguration : IEntityTypeConfiguration<User>
         // Opcional recomendado: El email debe ser único en la BD
         builder.HasIndex(user => user.Email)
                .IsUnique();
+        builder.Property(u => u.Role)
+            .IsRequired()
+            .HasMaxLength(20);
 
-        // TODO PARA TI: configura Role como texto y genera una migración revisada para Role integer -> texto,
-        // Email 100 -> 255 y el índice único del correo.
         builder.Property(u => u.FirstName)
             .IsRequired()
             .HasMaxLength(150);

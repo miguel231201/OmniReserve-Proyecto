@@ -27,8 +27,12 @@ try
 
     builder.Host.UseSerilog();
 
-    var pgConnectionString = builder.Configuration.GetConnectionString("OmniReserveDb");
-    var redisConnectionString = builder.Configuration.GetConnectionString("RedisConnection");
+    var pgConnectionString = builder.Configuration.GetConnectionString("OmniReserveDb")
+        ?? throw new InvalidOperationException(
+        "Falta configurar la conexión OmniReserveDb.");
+    var redisConnectionString = builder.Configuration.GetConnectionString("RedisConnection")
+        ?? throw new InvalidOperationException(
+        "Falta configurar la conexión RedisConnection.");
 
     // 1. Servicios base
     builder.Services.AddControllers();
