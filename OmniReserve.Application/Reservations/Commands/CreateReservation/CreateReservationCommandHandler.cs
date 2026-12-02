@@ -1,11 +1,19 @@
 using MediatR;
+using OmniReserve.Application.Common.Exceptions;
 using OmniReserve.Application.Common.Interfaces;
 using OmniReserve.Domain.Entities;
+using OmniReserve.Domain.Exceptions;
 
 namespace OmniReserve.Application.Reservations.Commands.CreateReservation;
 
-public record CreateReservationCommand(Guid UserId, Guid RoomId, DateTime StartDate, DateTime EndDate) : IRequest<Guid>;
-public class CreateReservationCommandHandler : IRequestHandler<CreateReservationCommand, Guid>
+public record CreateReservationCommand(
+    Guid UserId,
+    Guid RoomId,
+    DateTime StartDate,
+    DateTime EndDate) : IRequest<Guid>;
+
+public class CreateReservationCommandHandler
+    : IRequestHandler<CreateReservationCommand, Guid>
 {
     private readonly IReservationRepository _reservationRepository;
     private readonly IRoomRepository _roomRepository;
@@ -18,27 +26,36 @@ public class CreateReservationCommandHandler : IRequestHandler<CreateReservation
         _roomRepository = roomRepository;
     }
 
-    public async Task<Guid> Handle(CreateReservationCommand request, CancellationToken cancellationToken)
+    public async Task<Guid> Handle(
+        CreateReservationCommand request,
+        CancellationToken cancellationToken)
     {
-        // TODO PARA TI: completa este flujo usando _roomRepository:
-        // valida StartDate < EndDate, busca habitación, calcula noches y precio,
-        // y crea Reservation(UserId, RoomId, fechas, precio total).
-        // Si no hay disponibilidad, usa RoomNotAvailableException(room.RoomNumber).
-        // 1. REGLA INVARIANTE: Validación de Disponibilidad Dependiente del Estado
-        bool isAvailable = await _reservationRepository.IsRoomAvailableAsync(
+        if (request.StartDate.Date >= request.EndDate.Date)
+            throw new InvalidReservationDatesException();
+
+        var room = await _roomRepository.GetByIdAsync(request.RoomId);
+
+        if (room is null)
+            throw new NotFoundException(
+                $"No existe la habitación con identificador {request.RoomId}.");
+
+        var isAvailable = await _reservationRepository.IsRoomAvailableAsync(
             request.RoomId,
             request.StartDate,
             request.EndDate);
 
-        if (!isAvailable)
-        {
-            // Rechaza la operación arrojando excepción.
-            // En el futuro interceptaremos este error genérico con Middlewares.
-            throw new Exception("La habitación seleccionada ya está ocupada en el rango de fechas solicitado.");
-        }
+        if (!room.IsAvailable || !isAvailable)
+            throw new RoomNotAvailableException(room.RoomNumber);
 
-        // 2. Creación y Persistencia (Solo se ejecuta si hay disponibilidad)
-        var reservation = new Reservation(request.RoomId, request.UserId, request.StartDate, request.EndDate);
+        var nights = (request.EndDate.Date - request.StartDate.Date).Days;
+        var totalPrice = room.PricePerNight * nights;
+
+        var reservation = new Reservation(
+            request.UserId,
+            request.RoomId,
+            request.StartDate,
+            request.EndDate,
+            totalPrice);
 
         await _reservationRepository.AddAsync(reservation);
 

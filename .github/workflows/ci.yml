@@ -22,14 +22,14 @@ jobs:
       - name: 📦 Restore Dependencies
         # Apuntar a la solución restaura todos los proyectos de la arquitectura (API, Application, Domain, Infrastructure, Tests)
         # TODO PARA TI: cambia OmniReserve.sln por OmniReserve.slnx; el archivo .sln no existe aquí.
-        run: dotnet restore OmniReserve.sln
+        run: dotnet restore OmniReserve.slnx
 
       - name: 🔨 Build Solution
-        run: dotnet build OmniReserve.sln --no-restore -c Release
+        run: dotnet build OmniReserve.slnx --no-restore -c Release
 
       - name: 🧪 Run Tests
         # Ejecuta todas las pruebas (Unitarias e Integración) encontradas en la solución
-        run: dotnet test OmniReserve.sln --no-build -c Release --verbosity normal
+        run: dotnet test OmniReserve.slnx --no-build -c Release --verbosity normal
 
 docker-publish:
   # IMPORTANTE: Solo publicar si el trabajo de pruebas pasó exitosamente
@@ -60,4 +60,4 @@ docker-publish:
         # IMPORTANTE: 'push: true' ordena subir la imagen, no solo compilarla localmente
         push: true
         # Reemplazar <usuario-github> por el nombre de la cuenta o la organización real
-        tags: ghcr.io/<usuario-github>/omnireserve-api:latest
+        tags: ghcr.io/<miguel231201>/omnireserve-api:latest

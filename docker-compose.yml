@@ -6,7 +6,7 @@ services:
     environment:
       - POSTGRES_USER=postgres
       - POSTGRES_PASSWORD=postgres
-      - POSTGRES_DB=OmniReserveDb
+      - POSTGRES_DB=postgres
     ports:
       - "5432:5432"
     volumes:
@@ -22,11 +22,9 @@ services:
   # Servicio de la API
   api:
     image: omnireserve-api:1.0
-    # TODO PARA TI: activa build con context: . y dockerfile: Dockerfile si compose debe construir esta imagen.
-    # Opcionalmente, si quieren que compose lo compile por ellos:
-    # build:
-    #   context: .
-    #   dockerfile: Dockerfile
+    build:
+      context: .
+      dockerfile: Dockerfile  
     container_name: omnireserve_api
     depends_on:
       - db
@@ -36,7 +34,7 @@ services:
     environment:
       # Sobrescribir las cadenas de conexión usando convenciones de jerarquía de .NET (doble guion bajo)
       # El HOST debe ser el nombre del servicio en la red de Docker ('db' y 'redis')
-      - ConnectionStrings__OmniReserveDb=Host=db;Port=5432;Database=OmniReserveDb;Username=postgres;Password=postgres;
+      - ConnectionStrings__OmniReserveDb=Host=db;Port=5432;Database=OmniReserveDb;Username=Miguel23;Password=miguel2309;
       - ConnectionStrings__RedisConnection=redis:6379
       # Para entornos de desarrollo (permite swagger)
       - ASPNETCORE_ENVIRONMENT=Development
